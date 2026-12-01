@@ -3,7 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelime Avı - SECOVVV Action Edition</title>
+    <title>Kelime Avı (Anagram) &amp; Türkçe Kelime Bulma Oyunu | SECOVVV</title>
+
+    <!-- Arama Motoru (SEO) Etiketleri -->
+    <meta name="description" content="Ücretsiz online Türkçe Kelime Avı (Anagram) ve kelime bulma oyunu. Karışık harflerden doğru kelimeyi 60 saniyelik daralan zaman çemberinde bul, <2 sn süpersonik refleks bonusu kazan, seri çarpanını katla ve İlk 10 liderlik tablosuna gir!">
+    <meta name="keywords" content="kelime avı, kelimeyi bul, anagram oyunu, türkçe kelime bulma oyunu, karışık harflerden kelime bulma, online kelime oyunu, zeka ve hız oyunu, refleks kelime oyunu, secovvv">
+    <meta name="author" content="Secovvv">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#0a0f1e">
+    <link rel="canonical" href="https://secovvv.github.io/Html_gelistirme/html10parmak/kelimeyibul.html">
+
+    <!-- Sosyal Medya ve WhatsApp Önizleme Kartı (Open Graph) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SECOVVV">
+    <meta property="og:locale" content="tr_TR">
+    <meta property="og:title" content="Kelime Avı (Anagram) &amp; Türkçe Kelime Bulma Oyunu | SECOVVV">
+    <meta property="og:description" content="Karışık harflerden Türkçe kelimeleri bul! 60 sn zaman kumbarası, 3 zorluk fazı, <2 sn süpersonik refleks bonusu, x10 seri çarpanı ve canlı İlk 10 liderlik tablosu.">
+    <meta property="og:url" content="https://secovvv.github.io/Html_gelistirme/html10parmak/kelimeyibul.html">
+    <meta property="og:image" content="https://secovvv.github.io/beyazkucuk.jpg">
+
+    <!-- Twitter / X Kartı -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Kelime Avı — Online Türkçe Anagram &amp; Hız Oyunu | SECOVVV">
+    <meta name="twitter:description" content="Karışık harflerden kelimeyi bul, seri çarpanı ve süpersonik refleks bonusuyla İlk 10 rekor tablosuna adını yazdır!">
+    <meta name="twitter:image" content="https://secovvv.github.io/beyazkucuk.jpg">
+
+    <!-- Google Botları İçin Web Uygulaması Yapılandırılmış Verisi (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "SECOVVV Kelime Avı — Action Edition",
+      "alternateName": "Türkçe Kelime Bulma ve Anagram Hız Oyunu",
+      "url": "https://secovvv.github.io/Html_gelistirme/html10parmak/kelimeyibul.html",
+      "image": "https://secovvv.github.io/beyazkucuk.jpg",
+      "description": "Karışık harflerden Türkçe kelimeleri bulmaya dayalı, 60 saniyelik daralan zaman kumbarası, 3 zorluk fazı, otomatik harf ipucu, x10 seri çarpanı, <2 sn süpersonik refleks bonusu ve canlı bulut destekli İlk 10 liderlik tablosu sunan ücretsiz web oyunu.",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Web Browser",
+      "inLanguage": "tr-TR",
+      "keywords": "kelime avı, kelimeyi bul, anagram oyunu, türkçe kelime bulma, online kelime oyunu, hız oyunu",
+      "featureList": [
+        "Tekrarsız Türkçe Kelime Havuzu ve Fisher-Yates Karışık Harf (Anagram) Üretici",
+        "60 Saniyelik Zaman Kumbarası ve 3 Aşamalı Zorluk Fazı (Faz 1, Faz 2 Zor, Faz 3 Overdrive)",
+        "Dinamik Harf İpucu Sistemi, Cezalı Pas Geçme (Space) ve İsabet Oranı Bonusu",
+        "Hız Çarpanları (<1 sn İnsanüstü 9x, <2 sn Süpersonik 7x) ve x10'a Kadar Üst Üste Seri Çarpanı",
+        "Canlı Bulut (Firebase) Destekli İlk 10 Liderlik Tablosu (En Yüksek Puan ve En İyi Seri Sıralaması)"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "TRY"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Secovvv",
+        "url": "https://secovvv.github.io/"
+      }
+    }
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
@@ -1081,7 +1138,7 @@
         <!-- ÖZEL OYUNCU GİRİŞ EKRANI -->
         <div id="start-screen">
             <div class="start-icon">🚀</div>
-            <h1 class="start-title">KELİME AVI</h1>
+            <h2 class="start-title">KELİME AVI</h2>
             <p class="start-subtitle">⏱️ Max 60sn Daralan Çember • &lt;2sn Refleks Bonusu!</p>
             <input type="text" id="nickInput" placeholder="Nick'ini veya Adını Yaz..." maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
             <div id="nickUyari"></div>
@@ -1090,7 +1147,7 @@
 
         <!-- OYUN SONU PERFORMANS EKRANI -->
         <div id="game-over">
-            <h1 class="game-over-title">⏱️ SÜRE BİTTİ!</h1>
+            <h2 class="game-over-title">⏱️ SÜRE BİTTİ!</h2>
             <div id="final-puan"></div>
             <div class="over-btn-grup">
                 <button id="restartBtn" onclick="oyunuSifirla()" class="restart-btn">Yeniden Oyna 🔄 (Enter)</button>
@@ -1105,7 +1162,7 @@
                 <div class="switch-govde"><div class="switch-top"></div></div>
             </div>
 
-            <h1 class="baslik">Kelime Avı <span id="roket" style="display:inline-block;">🚀</span></h1>
+            <h2 class="baslik">Kelime Avı <span id="roket" style="display:inline-block;">🚀</span></h2>
 
             <div id="efekt-switch-kutu" class="ust-switch-kutu aktif" onclick="efektSwitchDegistir()" title="Roket, Titreme, Konfeti ve Çerçeve Efektlerini Aç / Kapat">
                 <span class="switch-etiket"><span id="efekt-ikon">✨</span> Efekt</span>
@@ -1185,6 +1242,19 @@
     <script src="kelimeler.js"></script>
 
     
+
+    <!-- Arama Motorları ve Ekran Okuyucular İçin Kelime Avı Bilgi Katmanı -->
+    <section aria-label="Kelime Avı Oyunu Hakkında" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
+      <h1>Online Kelime Avı (Anagram) ve Türkçe Kelime Bulma Oyunu</h1>
+      <p>SECOVVV Kelime Avı, karışık harflerle verilen Türkçe kelimeleri 60 saniyelik zaman kumbarası içinde en hızlı şekilde tahmin ederek puan, seri çarpanı ve refleks bonusu kazanabileceğiniz ücretsiz bir online anagram ve zeka oyunudur.</p>
+      <h2>Kelime Avı Oyunu Özellikleri</h2>
+      <ul>
+        <li><strong>Karışık Harflerden Kelime Bulma (Anagram):</strong> Tekrarsız Türkçe kelime havuzundan Fisher-Yates algoritmasıyla karıştırılan kelimeleri zamana karşı çözün.</li>
+        <li><strong>Refleks ve Seri Çarpanı:</strong> 2 saniyenin altındaki süpersonik cevaplarla ekstra puan ve süre bonusu kazanın, seri çarpanını x10'a kadar yükseltin.</li>
+        <li><strong>3 Zorluk Fazı &amp; Dinamik İpucu:</strong> Doğru sayınız arttıkça Faz 1'den Faz 3 Overdrive'a geçin; takıldığınızda otomatik açılan harf ipuçlarından yararlanın veya Space ile pas geçin.</li>
+        <li><strong>Canlı İlk 10 Liderlik Tablosu:</strong> En yüksek puan ve en iyi seri kategorilerinde canlı bulut destekli İlk 10 rekortmenler listesinde yarışın.</li>
+      </ul>
+    </section>
 <script>
 (function(){
   var _d=function(a){return String.fromCharCode.apply(null,a.map(function(c){return c^73}))};
