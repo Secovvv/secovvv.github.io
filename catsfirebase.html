@@ -3,38 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Cat Island - Harrier Pro Aerodinamik (HTML5 3D)</title>
-<script>
-/* ===== TV / PERFORMANS MODU (LITE) =====
-   Öncelik: ?tv=1 / ?lite=1 / ?hq=1  >  kayıtlı tercih (localStorage)  >  otomatik algılama */
-(function () {
-  var P = { lite: false, auto: false, reason: "", pref: "auto" };
-  var ua = navigator.userAgent || "";
-  var q = "";
-  try { q = (location.search || "").toLowerCase(); } catch (e) {}
-  var stored = null;
-  try { stored = localStorage.getItem("catsPerfMode"); } catch (e) {}
-
-  function detectTV() {
-    if (/SMART-TV|SmartTV|Tizen|Web0S|WebOS|NetCast|HbbTV|BRAVIA|VIDAA|Hisense|PHILIPSTV|NETTV|SonyCE|Opera TV|CrKey|GoogleTV|Android TV|AndroidTV|MIBOX|MiBOX|MITV|Roku|AppleTV/i.test(ua) || /\bAFT[A-Z0-9]+\b/.test(ua)) return "TV tarayıcısı algılandı";
-    var isAndroid = /Android/i.test(ua);
-    var noTouch = !(navigator.maxTouchPoints > 0);
-    if (isAndroid && !/Mobile/i.test(ua) && noTouch) return "Dokunmatiksiz Android kutu algılandı";
-    var mem = navigator.deviceMemory;
-    if (mem && mem <= 2 && noTouch) return "Düşük bellek (" + mem + " GB)";
-    return "";
-  }
-
-  if (/(^|[?&])(tv|lite)=1/.test(q)) { P.lite = true; P.pref = "lite"; P.reason = "URL parametresi"; }
-  else if (/(^|[?&])hq=1/.test(q)) { P.lite = false; P.pref = "full"; P.reason = "URL parametresi"; }
-  else if (stored === "lite") { P.lite = true; P.pref = "lite"; P.reason = "Kayıtlı tercih"; }
-  else if (stored === "full") { P.lite = false; P.pref = "full"; P.reason = "Kayıtlı tercih"; }
-  else { var r = detectTV(); if (r) { P.lite = true; P.auto = true; P.reason = r; } }
-
-  window.PERF = P;
-  document.documentElement.classList.toggle("perf-lite", P.lite);
-})();
-</script>
-<style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=PetXMhnLzeo2rs0prYd3eRwy6JiZ3IVeKLeBHXTL_C-ARbrjzI8-cTOvqzUgCZdMqMJKuCi0zODjfItXpEmV0yrVkX5jW5a2sfdkr8U4qeIyXdCGrBSif3QXz_rRCuGrdrIEecYNyDKR6rd7DHdSiYlaKDhHTlIiOQFnvsDny4nQ2xL-zjtq_kffz-U1htOk-4833bY4ZzgULKVXTOIIEtTNcA3aISmViBHlU4SWYNgwQgZstaOrQIqqGTf6yvRg4mmr07f3yr0F1yUOCSyOW81fGXUrEme_DfPdXqRIdv3E1fuNnLpB-7I7dhoKqbZuVUtDvFGP4knljgSW8jOZ4g" charset="UTF-8"></script><style>
   * { box-sizing: border-box; user-select: none; }
   html {
     margin: 0;
@@ -533,6 +502,18 @@
     border-color: #7dd3fc;
     color: #ffffff;
     box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+  }
+  body.tv-mode,
+  body.tv-mode * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .dock-btn.tv-on,
+  .dock-btn.tv-on:hover:not(:disabled) {
+    background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+    border-color: #fbbf24;
+    color: #fffbeb;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.48);
   }
   .dock-btn.dock-icon {
     min-width: 28px;
@@ -1622,24 +1603,9 @@
     font-weight: 700;
     color: #cbd5e1;
   }
-  /* ===== TV MODU (LITE) ===== */
-  html.perf-lite *, html.perf-lite *::before, html.perf-lite *::after {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-  html.perf-lite .dock-btn, html.perf-lite .mini-btn { transition: none !important; }
-  #btn-perf-mode.active {
-    background: linear-gradient(180deg, #f59e0b, #b45309) !important;
-    color: #fff !important;
-    border-color: #fbbf24 !important;
-  }
 </style>
-<script>
-if (!(window.PERF && window.PERF.lite)) {
-  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
-  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"><\/script>');
-}
-</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
@@ -2067,6 +2033,9 @@ if (!(window.PERF && window.PERF.lite)) {
         <div class="pm-sec-lbl"><span>SAHNE &amp; EKRAN</span></div>
         <div class="pm-card">
           <div class="pm-row">
+            <button class="dock-btn" id="btn-menu-tv-mode" title="TV / Performans Modu: 3D WebGL, 10x WebM video, blur ve ağır deniz efektlerini kapatır">⚡ TV / Performans Modu: KAPALI</button>
+          </div>
+          <div class="pm-row">
             <button class="dock-btn active" id="btn-tree" title="3D Palmiye Adacığını Aç / Kapat">🌴 3D Palmiye Adacığı: AÇIK</button>
           </div>
           <div class="pm-row">
@@ -2110,7 +2079,7 @@ if (!(window.PERF && window.PERF.lite)) {
       <span id="bar-track-mini">♪ Kapalı</span>
     </div>
     <span id="joy-status" class="dock-status" title="PC'ye USB/Bluetooth Joystick veya Gamepad taktığınızda otomatik algılanır">🎮 Yok</span>
-    <button class="dock-btn" id="btn-perf-mode" title="TV / Düşük Güçlü Cihaz Modu: 3D motorlar ve WebM kapanır, deniz sadeleşir (sayfa yenilenir)">⚡ TV Modu</button>
+    <button class="dock-btn" id="btn-tv-mode" title="TV / Performans Modu: 3D WebGL, 10x WebM video, blur ve ağır su efektlerini kapatarak Samsung TV / Mi Box cihazlarda akıcı FPS sağlar">⚡ TV Modu</button>
     <button class="dock-btn dock-icon" id="btn-fullscreen" title="Full HD Tam Ekran">⛶</button>
     <span class="dock-div"></span>
     <button class="dock-btn dock-menu-trigger" id="btn-pro-menu" title="3D Uçak, Kedi .WebM, Müzik ve Sistem Ayarları Menüsünü Aç / Kapat">☰ MENÜ</button>
@@ -2122,6 +2091,32 @@ if (!(window.PERF && window.PERF.lite)) {
 <script>
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
+
+// --- OTOMATİK TV / PERFORMANS MODU ALGILAMA & YÖNETİMİ ---
+const TV_MODE_STORAGE_KEY = "catisland_tv_mode_v1";
+function detectSmartTvDevice() {
+  try {
+    const ua = String(navigator.userAgent || "");
+    if (/smart-tv|smarttv|tizen|web0s|webos|android tv|aftb|aftt|aftm|afts|afta|aftn|aftmm|mibox|mi box|mitv|bravia|googletv|crkey|roku|viera|netcast|hbbtv|opera tv|appletv|kodi|dtv|tv safari/i.test(ua)) {
+      return true;
+    }
+    if (/android/i.test(ua) && !/mobile/i.test(ua)) {
+      const mem = Number(navigator.deviceMemory || 0);
+      const cores = Number(navigator.hardwareConcurrency || 0);
+      if ((mem > 0 && mem <= 3) || (cores > 0 && cores <= 4)) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+const tvModeAutoDetected = detectSmartTvDevice();
+let tvMode = false;
+try {
+  const savedTvMode = localStorage.getItem(TV_MODE_STORAGE_KEY);
+  tvMode = (savedTvMode === "1") ? true : ((savedTvMode === "0") ? false : tvModeAutoDetected);
+} catch (e) {
+  tvMode = tvModeAutoDetected;
+}
+document.body.classList.toggle("tv-mode", tvMode);
 
 // --- VARLIK YÜKLEME ---
 const IMG_PATH = "assets/gorseller/";
@@ -2273,6 +2268,7 @@ function saveCatWebmCfg(st) {
 }
 
 function catVideoReady(id) {
+  if (tvMode) return false;
   const st = catWebmMap[id];
   const v = st && st.el;
   if (!st || !st.enabled || !v || !st.ready) return false;
@@ -2363,7 +2359,7 @@ function updateCatWebmControlsUI() {
 function syncCatWebmPlaybackFor(st) {
   const v = st && st.el;
   if (!v || !st.ready) return;
-  const shouldPlay = st.enabled && !paused && !gameOver && !document.hidden;
+  const shouldPlay = !tvMode && st.enabled && !paused && !gameOver && !document.hidden;
   try {
     if (shouldPlay) {
       if (v.paused) v.play().catch(() => {});
@@ -10880,16 +10876,20 @@ function drawSubmergedCats(now, seaTop, seaH) {
     ctx.scale(asp.x * (useCatVid && vidSt.flipX ? -1 : 1), asp.y);
     ctx.rotate(tilt);
     ctx.globalAlpha = Math.max(0.28, 0.88 - depth * 0.52);
-    const slices = (window.PERF && window.PERF.lite) ? 1 : 10;
-    const srcSliceH = srcH / slices;
-    const dstSliceH = drawH / slices;
-    for (let i = 0; i < slices; i++) {
-      const ripple = Math.sin(t * 2.2 + i * 0.7 + c.sinkPhase) * (1.2 + depth * 2.2);
-      ctx.drawImage(
-        src,
-        0, i * srcSliceH, srcW, srcSliceH,
-        -drawW / 2 + ripple, -drawH / 2 + i * dstSliceH, drawW, dstSliceH + 0.8
-      );
+    if (tvMode) {
+      ctx.drawImage(src, -drawW / 2, -drawH / 2, drawW, drawH);
+    } else {
+      const slices = 10;
+      const srcSliceH = srcH / slices;
+      const dstSliceH = drawH / slices;
+      for (let i = 0; i < slices; i++) {
+        const ripple = Math.sin(t * 2.2 + i * 0.7 + c.sinkPhase) * (1.2 + depth * 2.2);
+        ctx.drawImage(
+          src,
+          0, i * srcSliceH, srcW, srcSliceH,
+          -drawW / 2 + ripple, -drawH / 2 + i * dstSliceH, drawW, dstSliceH + 0.8
+        );
+      }
     }
     ctx.restore();
   }
@@ -10944,8 +10944,27 @@ function drawAnimatedSea(now) {
   drawSubmergedCats(now, seaTop, seaH);
   drawKrakenUnderwater(now);
 
+  if (tvMode) {
+    if (imgs.water.complete && imgs.water.naturalHeight > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.drawImage(imgs.water, 0, seaTop, 1024, seaH);
+      ctx.restore();
+    }
+    ctx.beginPath();
+    for (let x = 0; x <= 1024; x += 32) {
+      const y = seaTop + 2 + Math.sin(x * 0.02 + t * 1.8) * 3;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = "rgba(215, 245, 255, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    return;
+  }
+
   if (imgs.water.complete && imgs.water.naturalHeight > 0) {
-    const slices = (window.PERF && window.PERF.lite) ? 1 : 20;
+    const slices = 20;
     const dstSliceH = seaH / slices;
     const srcSliceH = imgs.water.naturalHeight / slices;
     ctx.save();
@@ -10967,13 +10986,10 @@ function drawAnimatedSea(now) {
     { amp: 6.0, freq: 0.013, speed: -1.0, yOff: 18, color: "rgba(65, 165, 225, 0.22)" },
     { amp: 5.0, freq: 0.022, speed: 1.9, yOff: 38, color: "rgba(30, 120, 185, 0.20)" }
   ];
-  const waveCount = (window.PERF && window.PERF.lite) ? 1 : waveLayers.length;
-  for (let wi = 0; wi < waveCount; wi++) {
-    const w = waveLayers[wi];
+  for (const w of waveLayers) {
     ctx.beginPath();
     ctx.moveTo(0, seaTop + seaH);
-    const waveStep = (window.PERF && window.PERF.lite) ? 32 : 16;
-    for (let x = 0; x <= 1024; x += waveStep) {
+    for (let x = 0; x <= 1024; x += 16) {
       const y = seaTop + w.yOff + Math.sin(x * w.freq + t * w.speed) * w.amp;
       ctx.lineTo(x, y);
     }
@@ -10994,8 +11010,7 @@ function drawAnimatedSea(now) {
   ctx.stroke();
 
   ctx.fillStyle = "rgba(220, 245, 255, 0.28)";
-  const sparkleN = (window.PERF && window.PERF.lite) ? 6 : 18;
-  for (let i = 0; i < sparkleN; i++) {
+  for (let i = 0; i < 18; i++) {
     const sx = ((i * 73 + t * 28 * (i % 2 === 0 ? 1 : -0.7)) % 1024 + 1024) % 1024;
     const sy = seaTop + 14 + (i * 19) % (seaH - 30);
     const sw = 14 + Math.sin(t * 2.5 + i) * 10;
@@ -11018,7 +11033,7 @@ function getPlaneDrawSize(fImg) {
 // ============================================================================
 // OFFSCREEN THREE.JS 3D JET MOTORU (Yerleşik 3D F-35B & AV-8B Harrier II + PBR)
 // ============================================================================
-let use3DPlane = true;
+let use3DPlane = !tvMode;
 
 const plane3D = {
   ready: false,
@@ -12802,7 +12817,7 @@ function restoreBuiltInF35(announce = true) {
 // ============================================================================
 // OFFSCREEN THREE.JS 3D UÇAK GEMİSİ MOTORU (Yerel 3D TCG ANADOLU + carrier.glb + PBR)
 // ============================================================================
-let use3DCarrier = true;
+let use3DCarrier = !tvMode;
 
 const CARRIER_2D_W = 380;
 const CARRIER_3D_W = 476; // 3D uçak gemisi daha uzun ve heybetli (+%11.2 uzatıldı)
@@ -14725,7 +14740,7 @@ function initIsland3D() {
 }
 
 function renderIsland3DFrame(now) {
-  if (!island3D.ready) return null;
+  if (tvMode || !island3D.ready) return null;
   if (island3D._lastRenderNow && (now - island3D._lastRenderNow) < 20 && weather.lightningAlpha <= 0.05) {
     return island3D.renderer.domElement;
   }
@@ -16549,7 +16564,7 @@ function draw(now = performance.now()) {
 
   // 2. 3D Tropikal Palmiye Adacığı (en arka katmanda, su hattına tam oturan kumsal & toprak parçasıyla)
   if (showTree) {
-    const islCanvas = island3D.ready ? renderIsland3DFrame(now) : null;
+    const islCanvas = (!tvMode && island3D.ready) ? renderIsland3DFrame(now) : null;
     if (islCanvas) {
       const ix = island3D.centerX - island3D.drawW / 2;
       const iy = island3D.topY;
@@ -21339,7 +21354,7 @@ function initPilot3D() {
 }
 
 function renderPilot3DFrame(now) {
-  if (!pilot3D.ready || !pilot3D.renderer) return null;
+  if (tvMode || !pilot3D.ready || !pilot3D.renderer) return null;
   if (pilot3D._lastFrameTs === now) return pilot3D.renderer.domElement;
   pilot3D._lastFrameTs = now;
 
@@ -21448,7 +21463,7 @@ function renderPilot3DFrame(now) {
   });
 })();
 
-initPilot3D();
+if (!tvMode) initPilot3D();
 
 function drawPilotSystem(now, layer) {
   if (!pilot.ejected) return;
@@ -22238,16 +22253,17 @@ function applyGameSize(w, h, markCustom = false) {
   bar.style.width = (gameDisplayW + 4) + "px";
   if (badge) badge.textContent = `${gameDisplayW} × ${gameDisplayH}`;
 
-  // Akıllı DPR: Küçük pencerede 2x keskinlik sağlar, tam ekranda tamponu 1920x1080 ile sınırlayıp 4K darboğazını önler
-  const rawDpr = Math.min(window.devicePixelRatio || 1, 2);
-  const effDpr = Math.min(rawDpr, Math.max(0.75, Math.min(1920 / gameDisplayW, 1080 / gameDisplayH)));
-  let targetBufW = Math.round(gameDisplayW * effDpr);
-  let targetBufH = Math.round(gameDisplayH * effDpr);
-  if (window.PERF && window.PERF.lite) {
-    // TV modu: iç tampon 1024×838'i aşmasın (en/boy oranı korunur, CSS ile ekrana gerilir)
-    const k = Math.min(1, 1024 / targetBufW, 838 / targetBufH);
-    targetBufW = Math.max(320, Math.round(targetBufW * k));
-    targetBufH = Math.max(240, Math.round(targetBufH * k));
+  // TV Modu: İç çözünürlüğü 1024x838'de sabit tutarak GPU/CPU dolgu yükünü minimuma indirir
+  let targetBufW, targetBufH;
+  if (tvMode) {
+    targetBufW = LOGICAL_W;
+    targetBufH = LOGICAL_H;
+  } else {
+    // Akıllı DPR: Küçük pencerede 2x keskinlik sağlar, tam ekranda tamponu 1920x1080 ile sınırlayıp 4K darboğazını önler
+    const rawDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const effDpr = Math.min(rawDpr, Math.max(0.75, Math.min(1920 / gameDisplayW, 1080 / gameDisplayH)));
+    targetBufW = Math.round(gameDisplayW * effDpr);
+    targetBufH = Math.round(gameDisplayH * effDpr);
   }
   if (canvas.width !== targetBufW || canvas.height !== targetBufH) {
     canvas.width = targetBufW;
@@ -23207,10 +23223,6 @@ bindSyncedWindSlider(cpWindSlider);
   }
 
   wireSharedCatWebmBtn("btn-cat-webm-toggle", (st) => {
-    if (window.PERF && window.PERF.lite && !st.el) {
-      statusMsg = "TV Modu açık: WebM kapalı (PNG kullanılıyor). Açmak için ⚡ TV Modu'nu kapat.";
-      return;
-    }
     st.enabled = !st.enabled;
     syncCatWebmPlaybackFor(st);
     updateCatWebmControlsUI();
@@ -23274,11 +23286,6 @@ bindSyncedWindSlider(cpWindSlider);
 
   if (btnAll) {
     btnAll.onclick = () => {
-      if (window.PERF && window.PERF.lite) {
-        btnAll.blur();
-        statusMsg = "TV Modu açık: WebM kapalı (PNG kullanılıyor). Açmak için ⚡ TV Modu'nu kapat.";
-        return;
-      }
       const nextEnabled = !catWebmList.some(s => s.enabled);
       for (const st of catWebmList) {
         st.enabled = nextEnabled;
@@ -23531,16 +23538,89 @@ function initAmbientAudioSystem() {
   window.addEventListener("click", unlockAmbientAudio);
 }
 
-initAmbientAudioSystem();
-if (window.PERF && window.PERF.lite) {
-  for (const st of catWebmList) st.enabled = false;   // 10 WebM decoder yerine hafif PNG kediler
-} else {
-  initAllCatWebms();
+function updateTvModeUI() {
+  const barBtn = document.getElementById("btn-tv-mode");
+  const menuBtn = document.getElementById("btn-menu-tv-mode");
+  if (barBtn) {
+    barBtn.classList.toggle("tv-on", tvMode);
+    barBtn.textContent = tvMode ? "⚡ TV Modu: AÇIK" : "⚡ TV Modu";
+  }
+  if (menuBtn) {
+    menuBtn.classList.toggle("tv-on", tvMode);
+    menuBtn.textContent = tvMode ? "⚡ TV / Performans Modu: AÇIK" : "⚡ TV / Performans Modu: KAPALI";
+  }
 }
-initPlane3D();
+
+function setTvMode(enabled, announce = true) {
+  const next = !!enabled;
+  tvMode = next;
+  try { localStorage.setItem(TV_MODE_STORAGE_KEY, tvMode ? "1" : "0"); } catch (e) {}
+  document.body.classList.toggle("tv-mode", tvMode);
+
+  if (tvMode) {
+    // 1. 3D WebGL motorlarını devre dışı bırak -> 2D yedeklere geç
+    use3DPlane = false;
+    use3DCarrier = false;
+    // 2. Kedi WebM videolarını durdur -> hafif PNG'ye geç
+    syncAllCatWebmPlayback();
+  } else {
+    // Normal PC Modu: henüz başlatılmamış 3D motorları ve WebM'leri başlat
+    if (!plane3D.ready) initPlane3D();
+    use3DPlane = !!plane3D.ready;
+    if (!carrier3D.ready) initCarrier3D();
+    use3DCarrier = !!carrier3D.ready;
+    if (!island3D.ready) initIsland3D();
+    if (!pilot3D.renderer) initPilot3D();
+    if (!catWebmMap.leo.el) {
+      initAllCatWebms();
+    } else {
+      syncAllCatWebmPlayback();
+    }
+  }
+
+  syncCarrierActiveWidth();
+  syncPlaneOnDeckPosition();
+  updatePlane3DControlsUI();
+  updateCatWebmControlsUI();
+  updateTvModeUI();
+  applyGameSize(gameDisplayW, gameDisplayH, false);
+
+  if (announce) {
+    if (tvMode) {
+      statusMsg = "⚡ TV / Performans Modu AÇILDI: 2D Sprite, PNG Kediler, Sade Deniz, Blur Kapalı ve 1024×838 Sabit Çözünürlük!";
+      if (running && !gameOver) addFloatingText(512, 140, "⚡ TV / PERFORMANS MODU AÇIK!", "#fbbf24", 20);
+    } else {
+      statusMsg = "🖥 Normal PC Modu AÇILDI: 3D WebGL Modeller, WebM Kediler, Dinamik Deniz ve Tam Çözünürlük aktif!";
+      if (running && !gameOver) addFloatingText(512, 140, "🖥 NORMAL 3D PC MODU AÇIK!", "#38bdf8", 20);
+    }
+  }
+}
+
+const btnTvModeBar = document.getElementById("btn-tv-mode");
+if (btnTvModeBar) {
+  btnTvModeBar.onclick = () => {
+    setTvMode(!tvMode, true);
+    btnTvModeBar.blur();
+  };
+}
+const btnTvModeMenu = document.getElementById("btn-menu-tv-mode");
+if (btnTvModeMenu) {
+  btnTvModeMenu.onclick = () => {
+    setTvMode(!tvMode, true);
+    btnTvModeMenu.blur();
+  };
+}
+
+initAmbientAudioSystem();
+if (!tvMode) {
+  initAllCatWebms();
+  initPlane3D();
+  initCarrier3D();
+  initIsland3D();
+}
 updatePlane3DControlsUI();
-initCarrier3D();
-initIsland3D();
+updateCatWebmControlsUI();
+updateTvModeUI();
 const btnResetKeybinds = document.getElementById("btn-reset-keybinds");
 if (btnResetKeybinds) {
   btnResetKeybinds.onclick = () => {
@@ -23555,42 +23635,13 @@ if (btnPauseKeys) {
     btnPauseKeys.blur();
   };
 }
-
-// ===== ⚡ TV MODU DÜĞMESİ =====
-(function initPerfModeButton() {
-  const btn = document.getElementById("btn-perf-mode");
-  const P = window.PERF || { lite: false };
-  if (!btn) return;
-  const refresh = () => {
-    btn.classList.toggle("active", !!P.lite);
-    btn.textContent = P.lite ? "⚡ TV Modu: AÇIK" : "⚡ TV Modu";
-    btn.title = (P.lite
-      ? "TV Modu AÇIK" + (P.reason ? " (" + P.reason + ")" : "") + " — tam kaliteye dönmek için tıkla (sayfa yenilenir)"
-      : "TV / Düşük Güçlü Cihaz Modu: 3D motorlar ve WebM kapanır, deniz sadeleşir (sayfa yenilenir)");
-  };
-  refresh();
-  let armTimer = 0;
-  btn.addEventListener("click", () => {
-    const playing = (typeof running !== "undefined" && running && typeof gameOver !== "undefined" && !gameOver);
-    if (playing && !btn.dataset.armed) {
-      // Oyun sürerken yenileme ilerlemeyi siler: 4 sn içinde ikinci tıklama iste
-      btn.dataset.armed = "1";
-      btn.textContent = "⚠ Yenilenecek! Tekrar bas";
-      armTimer = setTimeout(() => { delete btn.dataset.armed; refresh(); }, 4000);
-      return;
-    }
-    clearTimeout(armTimer);
-    try { localStorage.setItem("catsPerfMode", P.lite ? "full" : "lite"); } catch (e) {}
-    // URL'deki ?tv / ?lite / ?hq parametresi kayıtlı tercihi ezmesin diye temizle
-    const u = new URL(location.href);
-    ["tv", "lite", "hq"].forEach(k => u.searchParams.delete(k));
-    location.replace(u.toString());
-  });
-})();
 syncKeybindLabelsUI();
 initGame();
-if (window.PERF && window.PERF.lite && window.PERF.auto) {
-  statusMsg = "⚡ TV Modu otomatik açıldı (" + window.PERF.reason + "). Kapatmak için üstteki ⚡ düğmesini kullan.";
+if (tvMode) {
+  applyGameSize(gameDisplayW, gameDisplayH, false);
+  statusMsg = tvModeAutoDetected
+    ? "⚡ Smart TV / Düşük Güçlü Cihaz algılandı — TV Modu otomatik açıldı! (Kapatmak için sağ alttaki ⚡ TV Modu düğmesine bas)"
+    : "⚡ TV / Performans Modu aktif (2D Sprite + PNG Kediler + 1024×838). Normal 3D mod için ⚡ TV Modu'na bas.";
 }
 initFirebaseScores();
 detectRealLocationAndWeather(false);
