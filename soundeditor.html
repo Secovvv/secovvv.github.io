@@ -122,6 +122,37 @@
             font-weight: 600;
         }
         .btn-cyan:hover:not(:disabled) { background: rgba(0, 229, 255, 0.28); }
+        .btn-home {
+            text-decoration: none;
+            background: rgba(0, 212, 255, 0.14);
+            border-color: var(--cyan);
+            color: #e2f6ff;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            box-shadow: 0 0 12px rgba(0, 212, 255, 0.18), inset 0 0 8px rgba(0, 212, 255, 0.08);
+            margin-left: 4px;
+        }
+        .btn-home svg {
+            width: 13px;
+            height: 13px;
+            stroke: var(--cyan);
+            fill: none;
+            stroke-width: 2.1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform 0.14s ease, stroke 0.14s ease;
+            flex-shrink: 0;
+        }
+        .btn-home:hover {
+            background: rgba(0, 229, 255, 0.28) !important;
+            border-color: #00e5ff !important;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(0, 229, 255, 0.42);
+        }
+        .btn-home:hover svg {
+            stroke: #ffffff;
+            transform: scale(1.08);
+        }
         .btn-green {
             background: rgba(0, 230, 118, 0.16);
             border-color: var(--green);
@@ -767,6 +798,13 @@
                 <button id="undoBtn" class="btn" type="button" disabled title="Geri Al (Ctrl+Z)">↶ Geri Al</button>
                 <button id="redoBtn" class="btn" type="button" disabled title="İleri Al (Ctrl+Y)">↷ İleri Al</button>
                 <button id="clearProjectBtn" class="btn" type="button" disabled title="Projeyi sıfırla">✖ Temizle</button>
+                <a id="homeNavBtn" class="btn btn-home" href="https://secovvv.github.io/" title="SECOVVV Ana Sayfaya Dön">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 10.5L12 3l9 7.5"></path>
+                        <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"></path>
+                    </svg>
+                    <span>Ana Sayfa</span>
+                </a>
             </div>
         </header>
 
